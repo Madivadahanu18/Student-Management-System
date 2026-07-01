@@ -1,6 +1,6 @@
 # Student Management System (SMS) Portal
 
-A production-ready, modular Model-View-Controller (MVC) Student Management System built using Python (Flask), SQLite, Vanilla CSS, JavaScript, and an embedded custom Machine Learning prediction engine.
+A production-ready, modular Model-View-Controller (MVC) Student Management System built using Python (Flask), SQL, Vanilla CSS, JavaScript, and an embedded custom Machine Learning prediction engine.
 
 ## Features
 
@@ -32,7 +32,7 @@ A production-ready, modular Model-View-Controller (MVC) Student Management Syste
 
 ## Tech Stack
 - **Backend**: Python 3.14+ (Flask)
-- **Database**: SQLite (fully normalized schema with indexing)
+- **Database**: SQL(fully normalized schema)
 - **Frontend**: HTML5, Vanilla CSS3 (Custom light/dark design system variables), JavaScript (Chart.js CDN)
 - **ML Engine**: Pure Python Gradient Descent Linear Regression (zero compilation dependencies)
 
