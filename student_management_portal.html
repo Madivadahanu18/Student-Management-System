@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Portal - Standalone HTML Demo</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* CSS Design Tokens */
+        :root {
+            --font-primary: 'Outfit', sans-serif;
+            --bg-primary: #F8FAFC;
+            --bg-secondary: #FFFFFF;
+            --bg-sidebar: #0F172A;
+            --border-color: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --primary-color: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-light: #EEF2FF;
+            --success-color: #10B981;
+            --success-light: #ECFDF5;
+            --warning-color: #F59E0B;
+            --warning-light: #FEF3C7;
+            --danger-color: #EF4444;
+            --danger-light: #FEF2F2;
+            --radius-md: 10px;
+            --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #020617;
+            --bg-secondary: #0B1329;
+            --bg-sidebar: #070D1E;
+            --border-color: #1E293B;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --primary-light: #1E1B4B;
+            --success-light: #064E3B;
+            --warning-light: #78350F;
+            --danger-light: #7F1D1D;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* College Portal Login Landing Screen overlay */
+        .college-login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .login-banner {
+            width: 100%;
+            max-width: 500px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            border-radius: 12px 12px 0 0;
+            color: white;
+            text-align: center;
+            padding: 24px;
+            border-bottom: 4px solid #f59e0b;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .login-banner h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--bg-secondary);
+            border-radius: 0 0 12px 12px;
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 20px;
+        }
+
+        .college-portal-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .college-portal-links a {
+            color: #38bdf8;
+            text-decoration: underline;
+        }
+
+        /* Core Layout Elements */
+        .app-container {
+            display: flex;
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-sidebar);
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 16px;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-left: 8px;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .logo-text span {
+            color: var(--primary-color);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(99, 102, 241, 0.15);
+            color: #FFFFFF;
+        }
+
+        .menu-item.active {
+            background-color: var(--primary-color);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .top-navbar {
+            height: 70px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--border-color);
+        }
+
+        .page-body {
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* Dash Panels */
+        .dash-panel {
+            display: none;
+        }
+
+        .dash-panel.active {
+            display: block;
+        }
+
+        /* Metrics grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .card-icon.info { background-color: var(--primary-light); color: var(--primary-color); }
+        .card-icon.success { background-color: var(--success-light); color: var(--success-color); }
+        .card-icon.warning { background-color: var(--warning-light); color: var(--warning-color); }
+        .card-icon.danger { background-color: var(--danger-light); color: var(--danger-color); }
+
+        .card-info h3 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .card-info .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Dashboard dual sections layouts */
+        .dashboard-sections {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .left-section { flex: 1.3; }
+        .right-section { flex: 0.7; }
+
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 { font-size: 1.1rem; font-weight: 700; }
+        .card-body { padding: 24px; }
+
+        /* Tables style sheet */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th, .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* AI standing styling card */
+        .ai-card { border-left: 5px solid var(--primary-color); }
+        .ai-header { background-color: rgba(99,102,241,0.05); }
+        .ai-metrics { display: flex; gap: 40px; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; }
+        .ai-gauge, .ai-status { display: flex; flex-direction: column; gap: 6px; }
+        .gauge-label, .status-label { font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .gauge-value { font-size: 2rem; font-weight: 800; color: var(--primary-color); }
+        .status-val { font-size: 1.1rem; font-weight: 700; }
+        .status-val.risk { color: var(--danger-color); }
+        .status-val.safe { color: var(--success-color); }
+        .ai-recommendations h4 { font-size: 0.95rem; margin-bottom: 12px; }
+        .ai-recommendations ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .ai-recommendations li { font-size: 0.9rem; line-height: 1.5; background-color: var(--primary-light); padding: 12px 16px; border-radius: 6px; display: flex; gap: 10px; }
+        .ai-recommendations li i { color: var(--primary-color); margin-top: 3px; }
+
+        /* Status badges */
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .status-badge.present { background-color: var(--success-light); color: var(--success-color); }
+        .status-badge.late { background-color: var(--warning-light); color: var(--warning-color); }
+        .status-badge.absent { background-color: var(--danger-light); color: var(--danger-color); }
+
+        .grade-badge { background-color: var(--primary-light); color: var(--primary-color); padding: 4px 8px; border-radius: 4px; font-weight: 700; font-size: 0.85rem; }
+
+        /* Buttons & Forms style override */
+        .btn { padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-primary { background-color: var(--primary-color); color: #FFFFFF; }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: var(--border-color); color: var(--text-primary); text-decoration: none;}
+        .btn-secondary:hover { background-color: var(--text-muted); }
+        .btn-danger { background-color: var(--danger-color); color: #FFFFFF; }
+        .btn-danger:hover { background-color: #dc2626; }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; border-radius: 4px; }
+
+        .form-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-secondary); color: var(--text-primary); font-family: var(--font-primary); font-size: 0.9rem; outline: none; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary-color); }
+        .form-row { display: flex; gap: 20px; }
+        .form-row .form-group { flex: 1; }
+
+        /* Modal classes */
+        .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); width: 100%; max-width: 500px; overflow: hidden; }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
+        .modal-body { padding: 24px; }
+
+        /* Sidebar footer profile summary */
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .user-detail-txt {
+            flex: 1;
+            margin-left: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-detail-txt .name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #FFFFFF;
+        }
+
+        .user-detail-txt .role {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .logout-icon-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 5px;
+            border-radius: 4px;
+            transition: color 0.2s;
+        }
+
+        .logout-icon-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .demo-info-badge {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        /* Printable layout card rules */
+        @media print {
+            body * { visibility: hidden; }
+            .print-report-card, .print-report-card * { visibility: visible; }
+            .print-report-card { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Professional College Portal Login Overlay -->
+    <div class="college-login-overlay" id="portal-login-screen">
+        <div class="login-banner">
+            <h1>STATE ACADEMIC COLLEGE</h1>
+            <p style="margin: 0; font-size: 0.85rem; opacity: 0.9;">Student & Staff Management Gateway</p>
+        </div>
+        
+        <div class="login-card">
+            <div class="college-portal-links">
+                <a href="#" onclick="alert('Student registration is offline. Contact system administrator.')">Click here to Register</a>
+                <span>•</span>
+                <a href="#">College Website</a>
+                <span>•</span>
+                <a href="#">Terms & Conditions</a>
+            </div>
+
+            <!-- Error message banner -->
+            <div id="login-error-msg" style="display:none; background-color:var(--danger-light); color:var(--danger-color); padding:10px 14px; border-radius:6px; font-size:0.85rem; font-weight:500; margin-bottom:15px; border:1px solid rgba(239,68,68,0.2);">
+                <i class="fa-solid fa-circle-xmark" style="margin-right:6px;"></i> <span id="error-txt">Invalid credentials.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="login-username"><i class="fa-solid fa-user"></i> Username</label>
+                <input type="text" id="login-username" placeholder="student1, faculty1, or admin" required>
+            </div>
+
+            <div class="form-group">
+                <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label for="login-role"><i class="fa-solid fa-user-tag"></i> Access Role</label>
+                <select id="login-role" required>
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                    <option value="admin">Administrator</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; margin-top:5px; height:42px;" onclick="handlePortalLogin()">Log In</button>
+            
+            <div style="text-align:center; margin-top:15px;">
+                <a href="#" style="font-size:0.85rem; color:#6366f1; text-decoration:none;" onclick="alert('Contact the administration registrar to recover lost password credentials.')">Forgot Password?</a>
+            </div>
+
+            <div class="demo-info-badge" style="font-size:0.75rem;">
+                <strong style="color:#38bdf8;">Authorized Portal Credentials:</strong>
+                <div style="margin-top:6px; display:grid; grid-template-columns:1fr; gap:4px;">
+                    <div>• <b>Admin</b>: <code>mnop</code> (pw: <code>mnop</code>) or <code>qrst</code> (pw: <code>qrst</code>)</div>
+                    <div>• <b>Faculty</b>: <code>abcd</code> (pw: <code>abcd</code>), <code>efgh</code> (pw: <code>efgh</code>), <code>ijkl</code> (pw: <code>ijkl</code>)</div>
+                    <div>• <b>Students</b>:
+                        <div style="padding-left:10px;">
+                            - <code>harshitha</code> (pw: <code>Hanu123</code>)<br/>
+                            - <code>likitha</code> (pw: <code>Naga123</code>)<br/>
+                            - <code>priyamvadha</code> (pw: <code>Eswari123</code>)<br/>
+                            - <code>sravya</code> (pw: <code>Dolly123</code>)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main System Dashboard wrapper -->
+    <div class="app-container" id="main-dashboard-app" style="display:none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap logo-icon"></i>
+                <span class="logo-text">SMS<span>Portal</span></span>
+            </div>
+            
+            <!-- Student Menu -->
+            <div id="student-menu" class="role-menu">
+                <div class="menu-item active" id="menu-student-dash" onclick="switchTab('student-dash')"><i class="fa-solid fa-house"></i> Dashboard</div>
+                <div class="menu-item" id="menu-student-marks" onclick="switchTab('student-marks')"><i class="fa-solid fa-award"></i> My Transcript</div>
+                <div class="menu-item" id="menu-student-attendance" onclick="switchTab('student-attendance')"><i class="fa-solid fa-calendar-days"></i> Attendance</div>
+            </div>
+            
+            <!-- Faculty Menu -->
+            <div id="faculty-menu" class="role-menu" style="display: none;">
+                <div class="menu-item active" id="menu-faculty-dash" onclick="switchTab('faculty-dash')"><i class="fa-solid fa-house"></i> Overview</div>
+                <div class="menu-item" id="menu-faculty-attendance" onclick="switchTab('faculty-attendance')"><i class="fa-solid fa-calendar-check"></i> Mark Attendance</div>
+                <div class="menu-item" id="menu-faculty-marks" onclick="switchTab('faculty-marks')"><i class="fa-solid fa-file-pen"></i> Enter Grades</div>
+            </div>
+            
+            <!-- Admin Menu -->
+            <div id="admin-menu" class="role-menu" style="display: none;">
+                <div class="menu-item active" id="menu-admin-dash" onclick="switchTab('admin-dash')"><i class="fa-solid fa-chart-line"></i> Summary Dashboard</div>
+                <div class="menu-item" id="menu-admin-fees" onclick="switchTab('admin-fees')"><i class="fa-solid fa-wallet"></i> Fee Collection</div>
+                <div class="menu-item" id="menu-admin-courses" onclick="switchTab('admin-courses')"><i class="fa-solid fa-book"></i> Courses & Depts</div>
+            </div>
+
+            <!-- Profile and Logout Block -->
+            <div class="sidebar-footer">
+                <div class="user-avatar-circle" id="sidebar-user-initial">U</div>
+                <div class="user-detail-txt">
+                    <span class="name" id="sidebar-user-fullname">User Fullname</span>
+                    <span class="role" id="sidebar-user-role">Guest</span>
+                </div>
+                <button class="logout-icon-btn" onclick="handlePortalLogout()" title="Log out from portal">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-navbar">
+                <h2 id="navbar-title" style="display: flex; align-items: center; gap: 15px;">
+                    <span>Dashboard Overview</span>
+                    <span id="personalized-welcome-txt" style="font-size:1rem; font-weight:normal; color:var(--text-secondary);">Hello, User</span>
+                </h2>
+                <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <div class="page-body">
+
+                <!-- ================= STUDENT DASHBOARD ================= -->
+                <div id="student-dash-panel" class="dash-panel active">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="card-icon info"><i class="fa-solid fa-graduation-cap"></i></div>
+                            <div class="card-info">
+                                <h3>Cumulative GPA</h3>
+                                <p class="value" id="stu-gpa">3.8 / 4.0</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="card-icon success"><i class="fa-solid fa-user-check"></i></div>
+                            <div class="card-info">
+                                <h3>Attendance Rate</h3>
+                                <p class="value" id="stu-attendance">95.5%</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="left-section">
+                            <!-- AI Standings Advisor -->
+                            <div class="card ai-card">
+                                <div class="card-header ai-header">
+                                    <h3><i class="fa-solid fa-brain"></i> AI Standings Advisor</h3>
+                                    <span class="badge" style="background:#6366F1; color:#fff; padding: 4px 8px; border-radius:4px; font-size:0.75rem;">ML Predictor</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="ai-metrics">
+                                        <div class="ai-gauge">
+                                            <span class="gauge-label">Predicted Grade Score</span>
+                                            <span class="gauge-value" id="stu-ai-predicted">91.8%</span>
+                                        </div>
+                                        <div class="ai-status">
+                                            <span class="status-label">Academic Risk Level</span>
+                                            <span class="status-val safe" id="stu-ai-risk"><i class="fa-solid fa-circle-check"></i> Satisfactory</span>
+                                        </div>
+                                    </div>
+                                    <div class="ai-recommendations">
+                                        <h4>AI Recommendations:</h4>
+                                        <ul id="stu-ai-recommendations">
+                                            <li>Loading suggestions...</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="right-section">
+                            <div class="card">
+                                <div class="card-header"><h3>Download Files</h3></div>
+                                <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+                                    <button class="btn btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export Grades (CSV)</button>
+                                    <button class="btn btn-secondary" onclick="printReportCard()"><i class="fa-solid fa-print"></i> Print PDF Report Card</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= STUDENT TRANSCRIPT ================= -->
+                <div id="student-marks-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Grades & Transcript</h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Code</th>
+                                        <th>Subject Name</th>
+                                        <th>Assessment Name</th>
+                                        <th>Score</th>
+                                        <th>Max Score</th>
+                                        <th>Percentage</th>
+                                        <th>Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stu-marks-tbody">
+                                    <!-- Dynamic rows loaded by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= STUDENT ATTENDANCE ================= -->
+                <div id="student-attendance-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header"><h3>Attendance Summary</h3></div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Code</th>
+                                        <th>Subject Name</th>
+                                        <th>Attendance Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stu-attendance-tbody">
+                                    <!-- Loaded by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= FACULTY OVERVIEW ================= -->
+                <div id="faculty-dash-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header"><h3>My Active Teaching Subjects</h3></div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Subject Code</th>
+                                        <th>Subject Name</th>
+                                        <th>Credits</th>
+                                        <th>Department</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>CS101</strong></td>
+                                        <td>Introduction to Computer Science</td>
+                                        <td>4 Credits</td>
+                                        <td>Computer Science</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>CS201</strong></td>
+                                        <td>Data Structures and Algorithms</td>
+                                        <td>4 Credits</td>
+                                        <td>Computer Science</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= FACULTY MARK ATTENDANCE ================= -->
+                <div id="faculty-attendance-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header"><h3>Load Class Roster</h3></div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group" style="flex:1;">
+                                    <label>Select Subject</label>
+                                    <select id="fac-att-course" onchange="loadFacultyAttendanceRoster()">
+                                        <option value="CS101">CS101 - Introduction to Computer Science</option>
+                                        <option value="CS201">CS201 - Data Structures</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <table class="data-table" style="margin-top:20px;">
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Student Name</th>
+                                        <th>Attendance Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fac-attendance-tbody">
+                                    <!-- Loaded by JS -->
+                                </tbody>
+                            </table>
+                            <button class="btn btn-primary" style="margin-top:15px;" onclick="saveAttendance()">Save Attendance Check</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= FACULTY ENTER GRADES ================= -->
+                <div id="faculty-marks-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header"><h3>Add Assessment Marks</h3></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <select id="fac-mark-course">
+                                    <option value="CS101">CS101 - Introduction to Computer Science</option>
+                                    <option value="CS201">CS201 - Data Structures</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Student</label>
+                                <select id="fac-mark-student">
+                                    <option value="1">Alice Smith (STU-2001)</option>
+                                    <option value="2">Bob Jones (STU-2002)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Assessment / Homework Name</label>
+                                <input type="text" id="fac-mark-name" placeholder="e.g. Assignment 2">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Marks Obtained</label>
+                                    <input type="number" step="0.1" id="fac-mark-val" placeholder="18">
+                                </div>
+                                <div class="form-group">
+                                    <label>Max Marks</label>
+                                    <input type="number" step="0.1" id="fac-mark-max" placeholder="20">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" onclick="submitGrade()">Submit Grade Entry</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= ADMIN DASHBOARD ================= -->
+                <div id="admin-dash-panel" class="dash-panel">
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="card-icon info"><i class="fa-solid fa-users"></i></div>
+                            <div class="card-info">
+                                <h3>Total Students</h3>
+                                <p class="value">5 Students</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="card-icon success"><i class="fa-solid fa-wallet"></i></div>
+                            <div class="card-info">
+                                <h3>Fees Collected</h3>
+                                <p class="value" id="adm-collected-fees">$8,700.00</p>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="card-icon danger"><i class="fa-solid fa-circle-exclamation"></i></div>
+                            <div class="card-info">
+                                <h3>AI Flags: At-Risk</h3>
+                                <p class="value" id="adm-risk-count">2 Profiles</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div class="left-section">
+                            <div class="card">
+                                <div class="card-header"><h3>Class Grade Distributions</h3></div>
+                                <div class="card-body">
+                                    <div style="position:relative; height:250px;">
+                                        <canvas id="adminBarChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Risk details -->
+                            <div class="card ai-card">
+                                <div class="card-header ai-header">
+                                    <h3><i class="fa-solid fa-brain"></i> AI Flags: Identified At-Risk Students</h3>
+                                </div>
+                                <div class="card-body">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Roll Number</th>
+                                                <th>Name</th>
+                                                <th>Avg Score</th>
+                                                <th>Attendance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-at-risk-tbody">
+                                            <!-- Loaded dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="right-section">
+                            <div class="card">
+                                <div class="card-header"><h3>Top Performers</h3></div>
+                                <div class="card-body">
+                                    <ul style="list-style:none; line-height:2.2;" id="admin-top-performers">
+                                        <!-- Loaded by JS -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= ADMIN FEES ================= -->
+                <div id="admin-fees-panel" class="dash-panel">
+                    <div class="card">
+                        <div class="card-header"><h3>Fee Log Invoice Ledger</h3></div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student Roll</th>
+                                        <th>Invoice Total</th>
+                                        <th>Paid Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adm-fees-tbody">
+                                    <!-- Loaded by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= ADMIN SUBJECTS ================= -->
+                <div id="admin-courses-panel" class="dash-panel">
+                    <div class="dashboard-sections">
+                        <div class="left-section">
+                            <div class="card">
+                                <div class="card-header"><h3>Active Subjects</h3></div>
+                                <div class="card-body">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Code</th>
+                                                <th>Name</th>
+                                                <th>Credits</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="adm-courses-tbody">
+                                            <!-- Loaded by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="right-section">
+                            <div class="card">
+                                <div class="card-header"><h3>Add New Subject</h3></div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label>Subject Code</label>
+                                        <input type="text" id="adm-add-code" placeholder="e.g. ME201">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Subject Title</label>
+                                        <input type="text" id="adm-add-title" placeholder="e.g. Fluid Dynamics">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Credits</label>
+                                        <input type="number" id="adm-add-credits" placeholder="3">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="addAdminCourse()">Save Subject</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="payModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Payment</h3>
+                <span class="modal-close" onclick="closePayModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pay-student-id">
+                <div class="form-group">
+                    <label>Amount to Pay ($)</label>
+                    <input type="number" id="pay-amount-input">
+                </div>
+                <button class="btn btn-primary" onclick="submitFeePayment()">Log Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Printable Report Card Block -->
+    <div class="print-report-card" style="display:none; padding:40px; font-family:sans-serif; background:#fff; color:#000;">
+        <h1 style="text-align:center; font-weight:bold; font-size:24px; color:#1F4E79;">STUDENT REPORT CARD</h1>
+        <h3 style="text-align:center; margin-bottom:30px;">Academic Standing Statement</h3>
+        <hr style="border:1px solid #1F4E79; margin-bottom:20px;">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:30px;" border="1">
+            <thead>
+                <tr style="background:#EFF6FF;">
+                    <th style="padding:10px;">Subject</th>
+                    <th style="padding:10px;">Assessment</th>
+                    <th style="padding:10px;">Score</th>
+                    <th style="padding:10px;">Grade</th>
+                </tr>
+            </thead>
+            <tbody id="print-grades-tbody"></tbody>
+        </table>
+        <div style="background:#EFF6FF; padding:15px; border-left:4px solid #3B82F6;">
+            <h3>AI Analytics Report:</h3>
+            <p id="print-ai-summary"></p>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data Binds
+        const defaultData = {
+            students: [
+                { id: 1, name: "Madivada Hanu Harshitha", roll: "STU-2001", dept: "CSE", gpa: 3.8, phone: "555-0101" },
+                { id: 2, name: "Onteru Naga Likitha", roll: "STU-2002", dept: "CSE", gpa: 2.1, phone: "555-0102" },
+                { id: 3, name: "Relangi Eswari Priyamvadha", roll: "STU-2003", dept: "EE", gpa: 2.8, phone: "555-0103" },
+                { id: 4, name: "Sagi Dolly Sravya", roll: "STU-2004", dept: "EE", gpa: 3.4, phone: "555-0104" }
+            ],
+            courses: [
+                { code: "CS101", name: "Introduction to Computer Science", credits: 4 },
+                { code: "CS201", name: "Data Structures and Algorithms", credits: 4 },
+                { code: "EE101", name: "Digital Circuit Design", credits: 3 },
+                { code: "ME101", name: "Engineering Thermodynamics", credits: 3 }
+            ],
+            marks: [
+                { studentId: 1, courseCode: "CS101", name: "Midterm Exam", score: 92, max: 100, grade: "A" },
+                { studentId: 1, courseCode: "CS201", name: "Assignment 1", score: 19.5, max: 20, grade: "A" },
+                { studentId: 2, courseCode: "CS101", name: "Midterm Exam", score: 42, max: 100, grade: "F" },
+                { studentId: 2, courseCode: "CS201", name: "Assignment 1", score: 8, max: 20, grade: "F" },
+                { studentId: 3, courseCode: "EE101", name: "Midterm Exam", score: 72, max: 100, grade: "C" },
+                { studentId: 4, courseCode: "EE101", name: "Midterm Exam", score: 85, max: 100, grade: "B" }
+            ],
+            attendance: [
+                { studentId: 1, courseCode: "CS101", present: 14, total: 15 },
+                { studentId: 1, courseCode: "CS201", present: 15, total: 15 },
+                { studentId: 2, courseCode: "CS101", present: 4, total: 15 },
+                { studentId: 2, courseCode: "CS201", present: 3, total: 15 },
+                { studentId: 3, courseCode: "EE101", present: 12, total: 15 },
+                { studentId: 4, courseCode: "EE101", present: 15, total: 15 }
+            ],
+            fees: [
+                { studentId: 1, total: 4500, paid: 4500, status: "Paid" },
+                { studentId: 2, total: 4500, paid: 0, status: "Unpaid" },
+                { studentId: 3, total: 4200, paid: 2000, status: "Partial" },
+                { studentId: 4, total: 4200, paid: 4200, status: "Paid" }
+            ]
+        };
+
+        // Clear outdated localStorage data if it contains the old default student Alice
+        try {
+            let existingData = localStorage.getItem('sms_demo_data');
+            if (existingData) {
+                let parsed = JSON.parse(existingData);
+                if (parsed.students && parsed.students.length > 0 && parsed.students[0].name.includes("Alice")) {
+                    localStorage.removeItem('sms_demo_data');
+                    localStorage.removeItem('sms_current_user');
+                }
+            }
+        } catch (e) {
+            console.error("Localstorage reset error", e);
+        }
+
+        let appData = JSON.parse(localStorage.getItem('sms_demo_data')) || defaultData;
+        let currentUser = JSON.parse(localStorage.getItem('sms_current_user')) || null;
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('sms_demo_data', JSON.stringify(appData));
+            updateMetrics();
+        }
+
+        // AI prediction engine
+        function predictPerformance(attRate, assAvg) {
+            let x_att = attRate / 100.0;
+            let x_ass = assAvg / 100.0;
+            let pred = (39.8841 * x_att) + (68.1062 * x_ass) - 7.9635;
+            return Math.min(100, Math.max(0, parseFloat(pred.toFixed(1))));
+        }
+
+        // Initialize Charts
+        let adminChart = null;
+
+        // Perform authentication
+        function handlePortalLogin() {
+            const usernameInput = document.getElementById('login-username').value.trim();
+            const passwordInput = document.getElementById('login-password').value;
+            const roleSelect = document.getElementById('login-role').value;
+            const errorBanner = document.getElementById('login-error-msg');
+            const errorTxt = document.getElementById('error-txt');
+
+            errorBanner.style.display = 'none';
+
+            if (!usernameInput || !passwordInput) {
+                errorTxt.textContent = "Please fill in all credential fields.";
+                errorBanner.style.display = 'block';
+                return;
+            }
+
+            let authenticated = false;
+            let loggedInSession = null;
+
+            // Admin Credentials Verification
+            if (roleSelect === 'admin') {
+                if (usernameInput === 'mnop' && passwordInput === 'mnop') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'mnop',
+                        fullName: 'Admin MNOP',
+                        role: 'admin',
+                        id: 0
+                    };
+                } else if (usernameInput === 'qrst' && passwordInput === 'qrst') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'qrst',
+                        fullName: 'Admin QRST',
+                        role: 'admin',
+                        id: 0
+                    };
+                }
+            } 
+            // Faculty Credentials Verification
+            else if (roleSelect === 'faculty') {
+                if (usernameInput === 'abcd' && passwordInput === 'abcd') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'abcd',
+                        fullName: 'Faculty ABCD',
+                        role: 'faculty',
+                        id: 1001
+                    };
+                } else if (usernameInput === 'efgh' && passwordInput === 'efgh') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'efgh',
+                        fullName: 'Faculty EFGH',
+                        role: 'faculty',
+                        id: 1002
+                    };
+                } else if (usernameInput === 'ijkl' && passwordInput === 'ijkl') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'ijkl',
+                        fullName: 'Faculty IJKL',
+                        role: 'faculty',
+                        id: 1003
+                    };
+                }
+            } 
+            // Student Credentials Verification
+            else if (roleSelect === 'student') {
+                if (usernameInput === 'harshitha' && passwordInput === 'Hanu123') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'harshitha',
+                        fullName: 'Madivada Hanu Harshitha',
+                        role: 'student',
+                        studentId: 1
+                    };
+                } else if (usernameInput === 'likitha' && passwordInput === 'Naga123') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'likitha',
+                        fullName: 'Onteru Naga Likitha',
+                        role: 'student',
+                        studentId: 2
+                    };
+                } else if (usernameInput === 'priyamvadha' && passwordInput === 'Eswari123') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'priyamvadha',
+                        fullName: 'Relangi Eswari Priyamvadha',
+                        role: 'student',
+                        studentId: 3
+                    };
+                } else if (usernameInput === 'sravya' && passwordInput === 'Dolly123') {
+                    authenticated = true;
+                    loggedInSession = {
+                        username: 'sravya',
+                        fullName: 'Sagi Dolly Sravya',
+                        role: 'student',
+                        studentId: 4
+                    };
+                }
+            }
+
+            if (authenticated && loggedInSession) {
+                localStorage.setItem('sms_current_user', JSON.stringify(loggedInSession));
+                currentUser = loggedInSession;
+                bootstrapAppView();
+            } else {
+                errorTxt.textContent = "Invalid username or password credentials.";
+                errorBanner.style.display = 'block';
+            }
+        }
+
+        function handlePortalLogout() {
+            localStorage.removeItem('sms_current_user');
+            currentUser = null;
+            location.reload();
+        }
+
+        // Setup layouts based on logged-in roles
+        function bootstrapAppView() {
+            if (!currentUser) {
+                document.getElementById('portal-login-screen').style.display = 'flex';
+                document.getElementById('main-dashboard-app').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('portal-login-screen').style.display = 'none';
+            document.getElementById('main-dashboard-app').style.display = 'flex';
+
+            // Personalized greeting name tags
+            document.getElementById('personalized-welcome-txt').textContent = `Hello, ${currentUser.fullName}`;
+            document.getElementById('sidebar-user-fullname').textContent = currentUser.fullName;
+            document.getElementById('sidebar-user-role').textContent = currentUser.role;
+            document.getElementById('sidebar-user-initial').textContent = currentUser.fullName.charAt(0);
+
+            // Hide role menu blocks
+            document.getElementById('student-menu').style.display = 'none';
+            document.getElementById('faculty-menu').style.display = 'none';
+            document.getElementById('admin-menu').style.display = 'none';
+
+            // Show active role menu options
+            if (currentUser.role === 'student') {
+                document.getElementById('student-menu').style.display = 'block';
+                switchTab('student-dash');
+            } else if (currentUser.role === 'faculty') {
+                document.getElementById('faculty-menu').style.display = 'block';
+                switchTab('faculty-dash');
+                loadFacultyAttendanceRoster();
+            } else if (currentUser.role === 'admin') {
+                document.getElementById('admin-menu').style.display = 'block';
+                switchTab('admin-dash');
+                loadAdminFees();
+                loadAdminCourses();
+            }
+
+            updateMetrics();
+        }
+
+        function updateMetrics() {
+            let activeStuId = 1; // Default fallback to Alice
+            if (currentUser && currentUser.role === 'student') {
+                activeStuId = currentUser.studentId;
+            }
+
+            let studentProfile = appData.students.find(s => s.id === activeStuId);
+            if (studentProfile) {
+                document.getElementById('stu-gpa').textContent = studentProfile.gpa + " / 4.0";
+            }
+
+            let stuAttendance = getStudentAttendanceRate(activeStuId);
+            let stuAssAvg = getStudentAssignmentAvg(activeStuId);
+            let predicted = predictPerformance(stuAttendance, stuAssAvg);
+            
+            document.getElementById('stu-attendance').textContent = stuAttendance.toFixed(1) + "%";
+            document.getElementById('stu-ai-predicted').textContent = predicted.toFixed(1) + "%";
+            
+            const aiStatusEl = document.getElementById('stu-ai-risk');
+            const aiRecsUl = document.getElementById('stu-ai-recommendations');
+            aiRecsUl.innerHTML = "";
+
+            if (stuAttendance < 75 || predicted < 50) {
+                aiStatusEl.className = "status-val risk";
+                aiStatusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Academic Risk Alert';
+                
+                if (stuAttendance < 75) {
+                    aiRecsUl.innerHTML += `<li><i class="fa-solid fa-circle-info"></i> Attendance rate (${stuAttendance.toFixed(1)}%) is critical. Attendance is too low.</li>`;
+                }
+                if (predicted < 50) {
+                    aiRecsUl.innerHTML += `<li><i class="fa-solid fa-circle-info"></i> Low predicted grades. Meet with faculty advisor immediately.</li>`;
+                }
+            } else {
+                aiStatusEl.className = "status-val safe";
+                aiStatusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Satisfactory';
+                aiRecsUl.innerHTML += `<li><i class="fa-solid fa-circle-info"></i> Satisfactory performance. Keep maintaining standard lecture timelines.</li>`;
+            }
+
+            // Reload data sets
+            loadStudentTables(activeStuId);
+
+            // Admin metrics
+            let totalFeesCollected = appData.fees.reduce((acc, f) => acc + f.paid, 0);
+            document.getElementById('adm-collected-fees').textContent = "$" + totalFeesCollected.toLocaleString('en-US', {minimumFractionDigits: 2});
+            
+            let riskCount = 0;
+            let atRiskTbody = document.getElementById('admin-at-risk-tbody');
+            atRiskTbody.innerHTML = "";
+
+            appData.students.forEach(s => {
+                let att = getStudentAttendanceRate(s.id);
+                let avg = getStudentAssignmentAvg(s.id);
+                let pred = predictPerformance(att, avg);
+                
+                if (att < 75 || pred < 50) {
+                    riskCount++;
+                    atRiskTbody.innerHTML += `
+                        <tr>
+                            <td>${s.roll}</td>
+                            <td><strong>${s.name}</strong></td>
+                            <td>${pred.toFixed(1)}%</td>
+                            <td><span class="status-badge absent">${att.toFixed(1)}%</span></td>
+                        </tr>
+                    `;
+                }
+            });
+            document.getElementById('adm-risk-count').textContent = riskCount + " Profiles";
+
+            // Top performers
+            let topList = document.getElementById('admin-top-performers');
+            topList.innerHTML = "";
+            let sortedStudents = [...appData.students].sort((a,b) => b.gpa - a.gpa).slice(0,3);
+            sortedStudents.forEach(s => {
+                topList.innerHTML += `<li><strong>${s.name}</strong> (GPA: ${s.gpa})</li>`;
+            });
+
+            updateAdminCharts();
+        }
+
+        function getStudentAttendanceRate(id) {
+            let attRecords = appData.attendance.filter(a => a.studentId === id);
+            if (attRecords.length === 0) return 100.0;
+            let present = attRecords.reduce((acc, a) => acc + a.present, 0);
+            let total = attRecords.reduce((acc, a) => acc + a.total, 0);
+            return (present / total) * 100;
+        }
+
+        function getStudentAssignmentAvg(id) {
+            let marks = appData.marks.filter(m => m.studentId === id);
+            if (marks.length === 0) return 100.0;
+            let sumPct = marks.reduce((acc, m) => acc + (m.score / m.max), 0);
+            return (sumPct / marks.length) * 100;
+        }
+
+        function loadStudentTables(activeStuId) {
+            // Marks table
+            let tbodyMarks = document.getElementById('stu-marks-tbody');
+            tbodyMarks.innerHTML = "";
+            let myMarks = appData.marks.filter(m => m.studentId === activeStuId);
+            myMarks.forEach(m => {
+                let courseName = appData.courses.find(c => c.code === m.courseCode)?.name || "Subject Course";
+                tbodyMarks.innerHTML += `
+                    <tr>
+                        <td><strong>${m.courseCode}</strong></td>
+                        <td>${courseName}</td>
+                        <td>${m.name}</td>
+                        <td>${m.score}</td>
+                        <td>${m.max}</td>
+                        <td>${((m.score/m.max)*100).toFixed(1)}%</td>
+                        <td><span class="grade-badge">${m.grade}</span></td>
+                    </tr>
+                `;
+            });
+
+            // Attendance table
+            let tbodyAtt = document.getElementById('stu-attendance-tbody');
+            tbodyAtt.innerHTML = "";
+            let myAtt = appData.attendance.filter(a => a.studentId === activeStuId);
+            myAtt.forEach(a => {
+                let courseName = appData.courses.find(c => c.code === a.courseCode)?.name || "Subject Course";
+                let rate = (a.present / a.total) * 100;
+                tbodyAtt.innerHTML += `
+                    <tr>
+                        <td><strong>${a.courseCode}</strong></td>
+                        <td>${courseName}</td>
+                        <td><span class="status-badge ${rate < 75 ? 'absent' : 'present'}">${rate.toFixed(1)}%</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateAdminCharts() {
+            const ctx = document.getElementById('adminBarChart');
+            if (!ctx) return;
+
+            let counts = [0, 0, 0, 0, 0];
+            appData.marks.forEach(m => {
+                if (m.grade === "A") counts[0]++;
+                else if (m.grade === "B") counts[1]++;
+                else if (m.grade === "C") counts[2]++;
+                else if (m.grade === "D") counts[3]++;
+                else if (m.grade === "F") counts[4]++;
+            });
+
+            if (adminChart) {
+                adminChart.data.datasets[0].data = counts;
+                adminChart.update();
+            } else {
+                adminChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['A', 'B', 'C', 'D', 'F'],
+                        datasets: [{
+                            label: 'Grading Distribution count',
+                            data: counts,
+                            backgroundColor: '#6366F1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            const matchingMenuItem = document.getElementById('menu-' + tabId);
+            if (matchingMenuItem) matchingMenuItem.classList.add('active');
+
+            document.querySelectorAll('.dash-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tabId + '-panel').classList.add('active');
+            
+            let titles = {
+                'student-dash': "Student Dashboard",
+                'student-marks': "My Transcript",
+                'student-attendance': "Class Attendance Logs",
+                'faculty-dash': "Faculty Overview",
+                'faculty-attendance': "Roster Attendance checklist",
+                'faculty-marks': "Record Grades",
+                'admin-dash': "System Dashboard",
+                'admin-fees': "Fees Invoice logs",
+                'admin-courses': "Subjects Catalog"
+            };
+            document.getElementById('navbar-title').textContent = titles[tabId] || "SMS Portal";
+        }
+
+        // Faculty attendance roster loader
+        function loadFacultyAttendanceRoster() {
+            let course = document.getElementById('fac-att-course').value;
+            let tbody = document.getElementById('fac-attendance-tbody');
+            tbody.innerHTML = "";
+
+            appData.students.forEach(s => {
+                let rec = appData.attendance.find(a => a.studentId === s.id && a.courseCode === course);
+                let present = rec ? rec.present : 15;
+                let total = rec ? rec.total : 15;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${s.roll}</td>
+                        <td>${s.name}</td>
+                        <td>
+                            <input type="number" id="fac-att-present-${s.id}" value="${present}" style="width:60px; padding:4px;"> / 15 days
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function saveAttendance() {
+            let course = document.getElementById('fac-att-course').value;
+            appData.students.forEach(s => {
+                let val = parseInt(document.getElementById(`fac-att-present-${s.id}`).value) || 0;
+                let idx = appData.attendance.findIndex(a => a.studentId === s.id && a.courseCode === course);
+                if (idx !== -1) {
+                    appData.attendance[idx].present = val;
+                } else {
+                    appData.attendance.push({ studentId: s.id, courseCode: course, present: val, total: 15 });
+                }
+            });
+            saveData();
+            alert("Attendance changes successfully saved to mock DB!");
+        }
+
+        // Faculty marks upload
+        function submitGrade() {
+            let course = document.getElementById('fac-mark-course').value;
+            let student = parseInt(document.getElementById('fac-mark-student').value);
+            let name = document.getElementById('fac-mark-name').value;
+            let score = parseFloat(document.getElementById('fac-mark-val').value) || 0;
+            let max = parseFloat(document.getElementById('fac-mark-max').value) || 20;
+
+            if (!name) { alert("Enter assessment name."); return; }
+            
+            let pct = (score / max) * 100;
+            let grade = "F";
+            if (pct >= 85) grade = "A";
+            else if (pct >= 70) grade = "B";
+            else if (pct >= 55) grade = "C";
+            else if (pct >= 40) grade = "D";
+
+            appData.marks.push({ studentId: student, courseCode: course, name: name, score: score, max: max, grade: grade });
+            saveData();
+            alert("Grades successfully entered!");
+        }
+
+        // Admin fee loader
+        function loadAdminFees() {
+            let tbody = document.getElementById('adm-fees-tbody');
+            tbody.innerHTML = "";
+            appData.fees.forEach(f => {
+                let stu = appData.students.find(s => s.id === f.studentId);
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${stu.roll}</strong> (${stu.name})</td>
+                        <td>$${f.total}</td>
+                        <td>$${f.paid}</td>
+                        <td><span class="status-badge ${f.status === 'Paid' ? 'present' : f.status === 'Partial' ? 'late' : 'absent'}">${f.status}</span></td>
+                        <td>
+                            ${f.status !== 'Paid' ? `<button class="btn btn-secondary btn-sm" onclick="openPayModal(${f.studentId}, ${f.total - f.paid})">Record Pay</button>` : '-'}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Admin courses catalog loader
+        function loadAdminCourses() {
+            let tbody = document.getElementById('adm-courses-tbody');
+            tbody.innerHTML = "";
+            appData.courses.forEach(c => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${c.code}</strong></td>
+                        <td>${c.name}</td>
+                        <td>${c.credits} Credits</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function addAdminCourse() {
+            let code = document.getElementById('adm-add-code').value;
+            let title = document.getElementById('adm-add-title').value;
+            let credits = parseInt(document.getElementById('adm-add-credits').value) || 3;
+
+            if (!code || !title) { alert("Complete details."); return; }
+
+            appData.courses.push({ code: code, name: title, credits: credits });
+            saveData();
+            loadAdminCourses();
+            alert("Subject saved successfully!");
+        }
+
+        // Record Payments Modals
+        function openPayModal(studentId, balance) {
+            document.getElementById('pay-student-id').value = studentId;
+            document.getElementById('pay-amount-input').value = balance;
+            document.getElementById('payModal').style.display = 'flex';
+        }
+        function closePayModal() {
+            document.getElementById('payModal').style.display = 'none';
+        }
+        function submitFeePayment() {
+            let id = parseInt(document.getElementById('pay-student-id').value);
+            let amount = parseFloat(document.getElementById('pay-amount-input').value) || 0;
+            
+            let f = appData.fees.find(fee => fee.studentId === id);
+            if (f) {
+                f.paid = Math.min(f.total, f.paid + amount);
+                f.status = f.paid >= f.total ? "Paid" : "Partial";
+            }
+            saveData();
+            closePayModal();
+            loadAdminFees();
+        }
+
+        // Simulated CSV Exports
+        function exportCSV() {
+            let activeStuId = currentUser?.studentId || 1;
+            let csvContent = "data:text/csv;charset=utf-8,Course,Assessment,Score,Max,Grade\n";
+            appData.marks.filter(m => m.studentId === activeStuId).forEach(m => {
+                csvContent += `${m.courseCode},${m.name},${m.score},${m.max},${m.grade}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "grades_transcript.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Print/PDF styling
+        function printReportCard() {
+            let activeStuId = currentUser?.studentId || 1;
+            let printTbody = document.getElementById('print-grades-tbody');
+            printTbody.innerHTML = "";
+            let myMarks = appData.marks.filter(m => m.studentId === activeStuId);
+            myMarks.forEach(m => {
+                printTbody.innerHTML += `
+                    <tr>
+                        <td style="padding:10px;">${m.courseCode}</td>
+                        <td style="padding:10px;">${m.name}</td>
+                        <td style="padding:10px;">${m.score} / ${m.max}</td>
+                        <td style="padding:10px; font-weight:bold;">${m.grade}</td>
+                    </tr>
+                `;
+            });
+            
+            let att = getStudentAttendanceRate(activeStuId);
+            let avg = getStudentAssignmentAvg(activeStuId);
+            let pred = predictPerformance(att, avg);
+            document.getElementById('print-ai-summary').innerHTML = `Student Attendance Standing: <b>${att.toFixed(1)}%</b><br/>Current average mark: <b>${avg.toFixed(1)}%</b><br/>AI predicted score final term: <b>${pred.toFixed(1)}%</b>`;
+
+            window.print();
+        }
+
+        // Dark theme toggle
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+        }
+
+        // Initialize portal bootstrap on load
+        bootstrapAppView();
+    </script>
+</body>
+</html>
